@@ -207,7 +207,7 @@ edge cases.
   structure; now a `"` is only an opening quote at the very start of a field.
 - **Lone CR is now a line terminator.** Previously, a lone `\r` outside quoted
   content was kept as literal text. If your input contains embedded `\r` that
-  should *not* split rows, wrap it in quotes (RFC 4180 compliant).
+  should _not_ split rows, wrap it in quotes (RFC 4180 compliant).
 - **Invalid delimiters now throw.** Passing `""`, a multi-character string,
   `"`, `\n`, or `\r` as `delimiter` raises a `TypeError` instead of silently
   producing wrong output.

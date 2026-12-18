@@ -37,10 +37,7 @@ export interface ParseCsvOptions {
  * @param options - Optional configuration (delimiter, strict mode).
  * @returns Parsed rows, each an array of field strings.
  */
-export function parseCsv(
-	text: string,
-	options?: ParseCsvOptions,
-): string[][] {
+export function parseCsv(text: string, options?: ParseCsvOptions): string[][] {
 	// Strip UTF-8 BOM if present (common in Excel exports).
 	text = text.replace(/^\uFEFF/, "");
 
@@ -50,16 +47,16 @@ export function parseCsv(
 	// Delimiter sanity: single char, not one of the CSV-reserved characters.
 	if (delimiter.length !== 1) {
 		throw new TypeError(
-			`parseCsv: delimiter must be exactly one character (got ${
-				JSON.stringify(delimiter)
-			})`,
+			`parseCsv: delimiter must be exactly one character (got ${JSON.stringify(
+				delimiter,
+			)})`,
 		);
 	}
 	if (delimiter === '"' || delimiter === "\n" || delimiter === "\r") {
 		throw new TypeError(
-			`parseCsv: delimiter cannot be '"', '\\n', or '\\r' (got ${
-				JSON.stringify(delimiter)
-			})`,
+			`parseCsv: delimiter cannot be '"', '\\n', or '\\r' (got ${JSON.stringify(
+				delimiter,
+			)})`,
 		);
 	}
 
@@ -172,9 +169,7 @@ export function parseCsv(
 	}
 
 	if (strict && inQuotes) {
-		throw new SyntaxError(
-			`parseCsv: unterminated quoted field at end of input`,
-		);
+		throw new SyntaxError(`parseCsv: unterminated quoted field at end of input`);
 	}
 
 	// Flush the last field/row if there is any remaining content.
@@ -221,9 +216,7 @@ export function parseCsvWithHeader<K extends string = string>(
 		for (const key of header) {
 			if (seen.has(key)) {
 				throw new SyntaxError(
-					`parseCsvWithHeader: duplicate header name ${
-						JSON.stringify(key)
-					}`,
+					`parseCsvWithHeader: duplicate header name ${JSON.stringify(key)}`,
 				);
 			}
 			seen.add(key);

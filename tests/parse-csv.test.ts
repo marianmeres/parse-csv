@@ -452,10 +452,7 @@ test("strict: unescaped quote in unquoted field throws", () => {
 
 test("strict: valid CSV parses identically to non-strict", () => {
 	const csv = 'a,b,c\n"quoted, value",2,3\n4,5,6\n';
-	assert.deepStrictEqual(
-		parseCsv(csv, { strict: true }),
-		parseCsv(csv),
-	);
+	assert.deepStrictEqual(parseCsv(csv, { strict: true }), parseCsv(csv));
 });
 
 // ---------------------------------------------------------------------------
@@ -519,9 +516,7 @@ test("parseCsvWithHeader strict: duplicate header names throw", () => {
 });
 
 test("parseCsvWithHeader: generic type narrows keys (compile-time only)", () => {
-	const result = parseCsvWithHeader<"name" | "age">(
-		"name,age\nAlice,30",
-	);
+	const result = parseCsvWithHeader<"name" | "age">("name,age\nAlice,30");
 	// Compile-time: `result[0].name` and `result[0].age` are typed `string`.
 	assert.deepStrictEqual(result[0]?.name, "Alice");
 	assert.deepStrictEqual(result[0]?.age, "30");
