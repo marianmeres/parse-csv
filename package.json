@@ -1,6 +1,6 @@
 {
   "name": "@marianmeres/parse-csv",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Simple, reliable in-memory CSV parser. Parses CSV text into a 2D string array or into records using the header row, with support for quoted fields, custom delimiters, mixed line endings and an opt-in RFC 4180 strict mode.",
   "license": "MIT",
   "author": "Marian Meres",
