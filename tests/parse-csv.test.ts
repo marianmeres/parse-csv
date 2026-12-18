@@ -471,9 +471,10 @@ test("parseCsvWithHeader: header names that shadow Object.prototype", () => {
 	// Header names like `toString` or `__proto__` become literal own
 	// properties; no inherited prototype methods leak through.
 	const result = parseCsvWithHeader("__proto__,toString,constructor\nx,y,z");
-	assert.deepStrictEqual(result[0]["__proto__"], "x");
-	assert.deepStrictEqual(result[0]["toString"], "y");
-	assert.deepStrictEqual(result[0]["constructor"], "z");
+	// biome-ignore lint/suspicious/noProto: reads the own "__proto__" key of a null-prototype record
+	assert.deepStrictEqual(result[0]?.__proto__, "x");
+	assert.deepStrictEqual(result[0]?.toString, "y");
+	assert.deepStrictEqual(result[0]?.constructor, "z");
 });
 
 test("parseCsvWithHeader: records are JSON-serializable", () => {
@@ -522,6 +523,6 @@ test("parseCsvWithHeader: generic type narrows keys (compile-time only)", () => 
 		"name,age\nAlice,30",
 	);
 	// Compile-time: `result[0].name` and `result[0].age` are typed `string`.
-	assert.deepStrictEqual(result[0].name, "Alice");
-	assert.deepStrictEqual(result[0].age, "30");
+	assert.deepStrictEqual(result[0]?.name, "Alice");
+	assert.deepStrictEqual(result[0]?.age, "30");
 });

@@ -1,0 +1,16 @@
+{
+  "name": "@marianmeres/parse-csv",
+  "exports": "./src/mod.ts",
+  "publish": {
+    "include": [
+      "src/**/*.ts",
+      "tests/**/*.ts",
+      "mcp-include.txt",
+      "README.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "LICENSE",
+      ".editorconfig"
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 
 ```yaml
 name: "@marianmeres/parse-csv"
-version: "1.2.0"
+version: "1.3.0" # package.json holds the version
 license: "MIT"
 repository: "https://github.com/marianmeres/parse-csv"
 registry_npm: "https://www.npmjs.com/package/@marianmeres/parse-csv"
@@ -17,6 +17,14 @@ Simple, reliable in-memory CSV parser (~200 lines). Returns a 2D string array.
 Intentionally avoids Deno's `@std/csv` for full npm/Node.js portability.
 Not designed for streaming or very large datasets.
 
+- **Stack**: TypeScript (erasable-only), Node LTS (`.node-version`), pnpm,
+  `node:test`, Biome.
+- **Runtime**: any JS runtime (Node, browsers, Deno); web-standard JS only, no
+  runtime APIs.
+- **Registries**: npm (built `dist/`, from `package.json`) and JSR (the `.ts`
+  source, from `jsr.json`). JSR stays while a Deno consumer exists;
+  `package.json` holds the version.
+
 ## Architecture
 
 ### File Structure
@@ -26,9 +34,14 @@ src/
   mod.ts              # Entry point, re-exports parse-csv.ts
   parse-csv.ts        # Single parser function + header wrapper + options interface
 tests/
-  parse-csv.test.ts   # 85 tests (Deno.test + @std/assert)
-scripts/
-  build-npm.ts        # npm distribution builder (@marianmeres/npmbuild)
+  parse-csv.test.ts   # 85 tests (node:test + node:assert/strict)
+dist/                 # `pnpm run build` output; gitignored; what npm publishes
+package.json          # npm manifest of record (version, scripts, devDeps)
+jsr.json              # JSR config: export + enumerated publish set (no version)
+tsconfig.json         # type gate over src + tests (noEmit)
+tsconfig.build.json   # src → dist (ESM + .d.ts)
+biome.json            # format + lint
+.github/workflows/ci.yml # Node only: `pnpm run ci`
 ```
 
 ### Core Components
@@ -101,21 +114,49 @@ Always-on. `parseCsv` throws `TypeError` if `delimiter`:
 
 ## Commands
 
-| Task                    | Command                |
-| ----------------------- | ---------------------- |
-| Test                    | `deno task test`       |
-| Test (watch)            | `deno task test:watch` |
-| Build npm               | `deno task npm:build`  |
-| Publish (JSR + npm)     | `deno task publish`    |
-| Release patch + publish | `deno task rp`         |
-| Release minor + publish | `deno task rpm`        |
+| Task                        | Command                                        |
+| --------------------------- | ---------------------------------------------- |
+| Install                     | `pnpm install`                                 |
+| Run tests (Node)            | `pnpm test` / `pnpm run test:watch`            |
+| Run tests (Deno, JSR graph) | `pnpm run test:deno`                           |
+| Typecheck                   | `pnpm run typecheck`                           |
+| Lint / format               | `pnpm run lint` / `pnpm run format`            |
+| Everything CI runs          | `pnpm run ci`                                  |
+| Build `dist/`               | `pnpm run build`                               |
+| JSR publish dry run         | `pnpm run jsr:check`                           |
+| Release + publish npm & JSR | `pnpm run rp` (patch) / `pnpm run rpm` (minor) |
+
+Releasing is a human action.
+
+## Conventions
+
+- **Runtime policy** — Node at the keyboard and in production, npm as the
+  registry. No `Deno.*`, `Bun.*`, `jsr:` or `npm:` specifiers in source. Nothing is
+  built, tested or documented for Bun.
+- **Erasable TypeScript** — no `enum`, `namespace`, constructor parameter
+  properties; `import type` for types; explicit `.ts` import extensions (rewritten
+  to `.js` on emit). Node strips types and never checks them: `pnpm run typecheck`
+  is the only type gate (strict, `noUncheckedIndexedAccess`).
+- **Every exported symbol has JSDoc and an explicit return type** (JSR's "no slow
+  types", checked by `pnpm run jsr:check`). Keep it that way when editing.
+- **Formatting** — tabs, 4 wide, 90 columns, double quotes (`biome.json`);
+  manifests (`package.json`, `jsr.json`) at 2 spaces. `pnpm run format` before
+  committing.
+- **Publishing** — npm gets `dist` + the root docs (`files`); JSR gets the
+  enumerated `publish.include` of `jsr.json`, which has no `version`: `jsr:check`
+  and `publish:jsr` pass `--set-version` from `package.json`.
 
 ## Dependencies
 
 - **Production**: none (zero dependencies)
-- **Development**: `@std/assert`, `@std/fs`, `@std/path`, `@marianmeres/npmbuild`
+- **Development**: `typescript`, `@types/node`, `@biomejs/biome`
 
 ## Test Coverage
+
+Framework: `node:test` + `node:assert/strict`, importing `../src/*.ts`, never
+`dist`. `deepStrictEqual` compares prototypes, so expected `parseCsvWithHeader`
+records are built with the file's `rec()` helper (null prototype), which also
+pins the null-prototype contract in every record comparison.
 
 85 tests across 12 categories:
 
@@ -169,5 +210,5 @@ These are encoded in the tests; change with care.
 | Parser implementation | `src/parse-csv.ts`        |
 | Public API            | `src/mod.ts`              |
 | Tests                 | `tests/parse-csv.test.ts` |
-| npm build             | `scripts/build-npm.ts`    |
-| Package config        | `deno.json`               |
+| Package config (npm)  | `package.json`            |
+| Package config (JSR)  | `jsr.json`                |

@@ -41,11 +41,11 @@ write it yourself.
 ## Installation
 
 ```bash
-# Deno
-deno add jsr:@marianmeres/parse-csv
-
 # npm
 npm install @marianmeres/parse-csv
+
+# Deno
+deno add jsr:@marianmeres/parse-csv
 ```
 
 ## Quick Start
